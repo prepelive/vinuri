@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prepe - Urinary System (हिंदी माध्यम)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Required libraries for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #dbe7ff 100%);
+        }
+        .scroll-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            gap: 2.5rem; /* 40px */
+            padding: 2.5rem 0;
+            width: 100%;
+            min-height: 100vh;
+            scrollbar-width: none;
+        }
+        .scroll-container::-webkit-scrollbar { display: none; }
+        .slide {
+            flex-shrink: 0;
+            width: 95%; 
+            max-width: 1080px;
+            height: auto;
+            background-color: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            color: #1a202c;
+            position: relative;
+            box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.15);
+            border-radius: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            overflow: hidden;
+            padding: 1.5rem; /* 24px */
+            display: flex;
+            flex-direction: column;
+            background-image: url('data:image/svg+xml;utf8,<svg width="350" height="200" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="50%" font-size="50" font-weight="bold" font-family="Poppins, sans-serif" fill="rgba(0,0,0,0.04)" text-anchor="middle" dominant-baseline="middle" transform="rotate(-30 175 100)">Prepe</text></svg>');
+        }
+        @media (min-width: 640px) {
+            .slide {
+                padding: 2.8125rem; /* 45px */
+            }
+        }
+        .brand-logo {
+            position: absolute;
+            top: 1.5rem; /* 24px */
+            left: 1.5rem; /* 24px */
+            font-size: 2rem; /* 32px */
+            font-weight: 700;
+            color: #f97316;
+            z-index: 1;
+        }
+        @media (min-width: 640px) {
+           .brand-logo {
+                top: 2.8125rem; /* 45px */
+                left: 2.8125rem; /* 45px */
+                font-size: 2.125rem; /* 34px */
+           }
+        }
+        #download-pdf-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-image: linear-gradient(to right, #1d4ed8 0%, #3b82f6 51%, #1d4ed8 100%);
+            background-size: 200% auto;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s ease-in-out;
+            z-index: 100;
+            border: none;
+        }
+        @media (min-width: 640px) {
+            #download-pdf-btn {
+                bottom: 30px;
+                right: 30px;
+                padding: 15px 30px;
+                font-size: 1.125rem;
+            }
+        }
+        #download-pdf-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 28px rgba(59, 130, 246, 0.5);
+            background-position: right center;
+        }
+        #loader-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); display: none; justify-content: center;
+            align-items: center; z-index: 1000; color: white; font-size: 24px;
+            font-weight: 600; backdrop-filter: blur(5px);
+        }
+        .slide-title {
+            font-size: 2rem; /* 32px */
+            font-weight: 700; text-align: center; margin-top: 4rem;
+            margin-bottom: 2rem; color: #1a202c; letter-spacing: -1.5px;
+            position: relative; z-index: 1;
+        }
+        @media (min-width: 640px) {
+            .slide-title {
+                font-size: 2.875rem; /* 46px */
+                margin-top: 3.75rem; /* 60px */
+                margin-bottom: 1.875rem; /* 30px */
+            }
+        }
+        .card {
+             background-color: rgba(255, 255, 255, 0.85);
+             border-radius: 22px; padding: 1.25rem;
+             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+             border: 1px solid rgba(255, 255, 255, 0.5);
+             display: flex; flex-direction: column;
+             transition: all 0.3s ease-in-out;
+             position: relative; z-index: 1;
+        }
+        .card:not(.mind-map-card):hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .card-title {
+             font-size: 1.125rem; /* 18px */
+             font-weight: 700; margin-bottom: 0.75rem;
+             padding-bottom: 0.625rem; border-bottom: 1px solid rgba(0,0,0,0.07);
+             display: flex; align-items: center;
+        }
+        @media (min-width: 640px) {
+            .card-title { font-size: 1.25rem; /* 20px */ }
+        }
+        .card-title .icon {
+            margin-right: 0.75rem; font-size: 1.25rem; width: 36px; height: 36px;
+            display: grid; place-items: center; border-radius: 50%;
+            background-color: var(--icon-bg, #fef2e5); color: var(--icon-color, #f97316);
+        }
+        .card-content {
+            font-size: 0.9375rem; /* 15px */
+            line-height: 1.75; flex-grow: 1;
+        }
+    </style>
+</head>
+<body>
+    <div id="loader-overlay">
+        <span><i class="fa-solid fa-spinner fa-spin mr-3"></i>Generating PDF...</span>
+    </div>
+
+    <div class="scroll-container">
+        <!-- Slide 1 -->
+        <div id="slide1" class="slide">
+            <div class="brand-logo">Prepe</div>
+            <h1 class="slide-title">🛡️ Urinary System: One Page Note</h1>
+            <!-- Desktop Mindmap Layout -->
+            <div class="hidden md:flex flex-grow items-center justify-center">
+                <div class="w-full h-full relative flex items-center justify-center" style="min-height: 700px;">
+                    <svg class="absolute top-0 left-0 w-full h-full z-10" viewbox="0 0 990 990">
+                        <defs><linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#fdbf72;stop-opacity:1" /><stop offset="100%" style="stop-color:#f97316;stop-opacity:1" /></linearGradient></defs>
+                        <line x1="495" y1="495" x2="215" y2="280" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="775" y2="280" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="111" y2="495" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="879" y2="495" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="215" y2="710" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="775" y2="710" stroke="url(#lineGrad)" stroke-width="2.5" />
+                    </svg>
+                    <div class="absolute w-72 h-72 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex flex-col items-center justify-center text-white shadow-2xl z-20"><h2 class="text-4xl font-bold">Urinary</h2><p class="text-2xl font-semibold">System</p></div>
+                    
+                    <div class="card mind-map-card absolute w-64 text-center transform -translate-x-[22rem] -translate-y-52 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #c2410c; --icon-bg: #fff7ed;"><i class="fa-solid fa-kidneys icon"></i> Kidneys (गुर्दे)</h3><ul class="text-xs list-disc list-inside text-left"><li>स्थान: पेट के पीछे (Retroperitoneal)</li><li>आकार: राजमा जैसा (Bean-shaped)</li><li>दाहिनी Kidney थोड़ी नीचे होती है</li><li>Hilum: नसों का दरवाजा</li></ul></div>
+                    
+                    <div class="card mind-map-card absolute w-64 text-center transform translate-x-[22rem] -translate-y-52 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #4b5563; --icon-bg: #f3f4f6;"><i class="fa-solid fa-dna icon"></i> Nephron (इकाई)</h3><ul class="text-xs list-disc list-inside text-left"><li>Kidney की सबसे छोटी इकाई</li><li>संख्या: 10 लाख (हर Kidney में)</li><li>हिस्से: Renal Corpuscle + Tubule</li><li>काम: खून को छानना</li></ul></div>
+                    
+                    <div class="card mind-map-card absolute w-64 text-center transform -translate-x-96 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #2563eb; --icon-bg: #eff6ff;"><i class="fa-solid fa-route icon"></i> Ureters (नली)</h3><ul class="text-xs list-disc list-inside text-left"><li>लंबाई: 25-30 cm लंबी ट्यूब</li><li>काम: Urine को Bladder तक लाना</li><li>गति: लहरदार गति (Peristalsis)</li><li>Valve: पेशाब को वापस जाने से रोकता है</li></ul></div>
+                    
+                    <div class="card mind-map-card absolute w-64 text-center transform translate-x-96 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #16a34a; --icon-bg: #f0fdf4;"><i class="fa-solid fa-flask icon"></i> Functions (कार्य)</h3><ul class="text-xs list-disc list-inside text-left"><li>कचरा हटाना: Urea, Creatinine</li><li>संतुलन: पानी और pH को बनाए रखना</li><li>हार्मोन: RBC बनाने वाला (Erythropoietin)</li><li>नियंत्रण: BP कंट्रोल करना</li></ul></div>
+                    
+                    <div class="card mind-map-card absolute w-64 text-center transform -translate-x-[22rem] translate-y-52 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #7e22ce; --icon-bg: #f5f3ff;"><i class="fa-solid fa-glass-water icon"></i> Bladder (थैली)</h3><ul class="text-xs list-disc list-inside text-left"><li>काम: पेशाब जमा करना</li><li>मांसपेशी: Detrusor (फैलने वाली)</li><li>क्षमता: 700-800 ml तक</li><li>Trigone: त्रिकोण वाला संवेदनशील हिस्सा</li></ul></div>
+                    
+                    <div class="card mind-map-card absolute w-64 text-center transform translate-x-[22rem] translate-y-52 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #ca8a04; --icon-bg: #fefce8;"><i class="fa-solid fa-arrow-down icon"></i> Urethra (रास्ता)</h3><ul class="text-xs list-disc list-inside text-left"><li>पेशाब बाहर निकलने की नली</li><li>पुरुष: 20cm (Semen + Urine)</li><li>महिला: 4cm (केवल Urine)</li><li>Sphincter: खुलने और बंद होने वाले गेट</li></ul></div>
+                </div>
+            </div>
+             <!-- Mobile Vertical Layout -->
+            <div class="md:hidden flex flex-col items-center gap-4">
+                <div class="w-60 h-60 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex flex-col items-center justify-center text-white shadow-2xl mb-4"><h2 class="text-3xl font-bold">Urinary</h2><p class="text-xl font-semibold">System</p></div>
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="card"><h3 class="card-title" style="--icon-color: #c2410c; --icon-bg: #fff7ed;"><i class="fa-solid fa-kidneys icon"></i> Kidneys (गुर्दे)</h3><ul class="text-sm list-disc list-inside text-left"><li>स्थान: पेट के पीछे (Retroperitoneal)</li><li>काम: खून साफ करना</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #4b5563; --icon-bg: #f3f4f6;"><i class="fa-solid fa-dna icon"></i> Nephron</h3><ul class="text-sm list-disc list-inside text-left"><li>फिल्टर करने वाली इकाई (Unit)</li><li>संख्या: 10 लाख (हर किडनी में)</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #2563eb; --icon-bg: #eff6ff;"><i class="fa-solid fa-route icon"></i> Ureters</h3><ul class="text-sm list-disc list-inside text-left"><li>25-30 cm लंबी नलियां</li><li>किडनी को Bladder से जोड़ती हैं</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #16a34a; --icon-bg: #f0fdf4;"><i class="fa-solid fa-flask icon"></i> मुख्य कार्य</h3><ul class="text-sm list-disc list-inside text-left"><li>Urea और कचरा बाहर निकालना</li><li>BP और पानी का संतुलन</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #7e22ce; --icon-bg: #f5f3ff;"><i class="fa-solid fa-glass-water icon"></i> Bladder</h3><ul class="text-sm list-disc list-inside text-left"><li>पेशाब जमा करने की थैली</li><li>मांसपेशी की बनी होती है</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #ca8a04; --icon-bg: #fefce8;"><i class="fa-solid fa-arrow-down icon"></i> Urethra</h3><ul class="text-sm list-disc list-inside text-left"><li>पुरुष: 20cm | महिला: 4cm</li><li>महिलाओं में UTI का खतरा ज्यादा</li></ul></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div id="slide2" class="slide">
+            <div class="brand-logo">Prepe</div>
+            <h1 class="slide-title">📊 Physiology (कार्यविधि)</h1>
+            <div class="flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="card lg:col-span-3 p-4 md:p-6">
+                    <h3 class="card-title text-gray-700 m-0 pb-4 text-center md:text-left" style="border:none;"><i class="fa-solid fa-chart-simple icon"></i> Urine की बनावट</h3>
+                    <div class="w-full flex-grow space-y-3.5 text-sm font-semibold flex flex-col justify-center">
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-24 md:w-32 text-right font-bold text-xs md:text-sm">Water (पानी)</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-blue-400 to-blue-500" style="width: 96%;"></div></div><span class="w-16 text-left font-bold text-xs md:text-sm">96%</span></div>
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-24 md:w-32 text-right font-bold text-xs md:text-sm">Reabsorption</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-green-400 to-green-500" style="width: 99%;"></div></div><span class="w-16 text-left font-bold text-xs md:text-sm">99%</span></div>
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-24 md:w-32 text-right font-bold text-xs md:text-sm">Urea (यूरिया)</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-yellow-400 to-yellow-500" style="width: 4%;"></div></div><span class="w-16 text-left font-bold text-xs md:text-sm">~2%</span></div>
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-24 md:w-32 text-right font-bold text-xs md:text-sm">GFR (रोजाना)</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-purple-400 to-purple-500" style="width: 85%;"></div></div><span class="w-16 text-left font-bold text-xs md:text-sm">180 L</span></div>
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-24 md:w-32 text-right font-bold text-xs md:text-sm">Urine Output</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-cyan-400 to-cyan-500" style="width: 15%;"></div></div><span class="w-16 text-left font-bold text-xs md:text-sm">1.5 L</span></div>
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-24 md:w-32 text-right font-bold text-xs md:text-sm">Avg pH</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-red-400 to-red-500" style="width: 45%;"></div></div><span class="w-16 text-left font-bold text-xs md:text-sm">6.0</span></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:col-span-3 gap-6">
+                    <div class="card sm:col-span-2 lg:col-span-1"><h3 class="card-title" style="--icon-color: #1e40af; --icon-bg: #dbeafe;"><i class="fa-solid fa-cogs icon"></i> Urine बनने के चरण</h3><ul class="card-content text-sm space-y-3 pl-2"><li><strong>1. Filtration:</strong> Glomerulus में खून छनता है</li><li><strong>2. Reabsorption:</strong> ग्लूकोज और पानी वापस सोखना (PCT में)</li><li><strong>3. Secretion:</strong> बचा हुआ कचरा निकालना (H+, Drugs)</li><li><strong>Active Transport:</strong> इसमें ऊर्जा (ATP) लगती है</li><li><strong>Passive Transport:</strong> अपने आप होता है (जैसे पानी - Osmosis)</li></ul></div>
+                    <div class="card sm:col-span-2 lg:col-span-1"><h3 class="card-title" style="--icon-color: #166534; --icon-bg: #dcfce7;"><i class="fa-solid fa-syringe icon"></i> हार्मोन का नियंत्रण</h3><ul class="card-content text-sm space-y-3 pl-2"><li><strong>ADH (Vasopressin):</strong> पानी बचाता है (Urine कम करता है)</li><li><strong>Aldosterone:</strong> नमक (Na+) और पानी रोकता है</li><li><strong>Renin:</strong> BP कम होने पर किडनी से निकलता है</li><li><strong>ANF:</strong> BP को कम करता है (Renin का उल्टा)</li></ul></div>
+                    <div class="card sm:col-span-2 lg:col-span-1"><h3 class="card-title" style="--icon-color: #0ea5e9; --icon-bg: #e0f2fe;"><i class="fa-solid fa-vial icon"></i> मुख्य परिभाषाएं</h3><div class="card-content space-y-3 text-xs pt-2"><div><h4 class="font-bold text-blue-700">Micturition</h4><p class="mt-1">पेशाब करने की प्रक्रिया (Urination)</p></div><div><h4 class="font-bold text-cyan-700">Hematuria</h4><p class="mt-1">Urine में खून (Blood) का आना</p></div><div><h4 class="font-bold text-red-700">Glycosuria</h4><p class="mt-1">Urine में शुगर आना (डायबिटीज)</p></div><div><h4 class="font-bold text-green-700">Diuresis</h4><p class="mt-1">Urine का ज्यादा बनना</p></div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div id="slide3" class="slide">
+            <div class="brand-logo">Prepe</div>
+            <h1 class="slide-title">⚙️ Anatomy & Disorders</h1>
+            <div class="flex-grow grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="card md:row-span-2"><h3 class="card-title" style="--icon-color: #2563eb; --icon-bg: #dbeafe;"><i class="fa-solid fa-microscope icon"></i> Nephron कैसे काम करता है?</h3><div class="card-content flex flex-col justify-around text-sm gap-4"><div class="border-b-2 border-dashed border-gray-200 pb-3"><h4 class="font-bold text-lg text-blue-800 flex items-center"><i class="fa-solid fa-filter text-2xl w-8 mr-2"></i> Renal Corpuscle (छलनी)</h4><ul class="mt-2 list-disc list-inside text-left px-2 md:px-4 space-y-1"><li><strong>Glomerulus:</strong> खून की नलियों का गुच्छा (फिल्टर)</li><li><strong>Bowman's Capsule:</strong> प्याले जैसा हिस्सा</li><li><strong>Podocytes:</strong> इसमें छोटे छेद होते हैं</li></ul></div><div class="py-3 border-b-2 border-dashed border-gray-200"><h4 class="font-bold text-lg text-green-800 flex items-center"><i class="fa-solid fa-rotate-right text-2xl w-8 mr-2"></i> Loop of Henle</h4><ul class="mt-2 list-disc list-inside text-left px-2 md:px-4 space-y-1"><li><strong>Descending:</strong> पानी बाहर निकालता है</li><li><strong>Ascending:</strong> नमक (Salt) बाहर निकालता है</li><li><strong>काम:</strong> Urine को गाढ़ा करना</li></ul></div><div class="pt-3"><h4 class="font-bold text-lg text-yellow-800 flex items-center"><i class="fa-solid fa-droplet text-2xl w-8 mr-2"></i> DCT & Collecting Duct</h4><ul class="mt-2 list-disc list-inside text-left px-2 md:px-4 space-y-1"><li><strong>PCT:</strong> सबसे ज्यादा सोखता है (Reabsorption)</li><li><strong>DCT:</strong> जरूरत के हिसाब से सोखता है (Conditional)</li><li><strong>CD:</strong> आखिरी चरण में Urine इकट्ठा करना</li></ul></div></div></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #ea580c; --icon-bg: #fff7ed;"><i class="fa-solid fa-triangle-exclamation icon"></i> बीमारियां (Disorders)</h3><ul class="card-content text-sm space-y-2 pl-2"><li><i class="fa-solid fa-caret-right text-orange-500 w-5"></i> <strong>Renal Calculi:</strong> किडनी की पथरी (Stones)</li><li><i class="fa-solid fa-caret-right text-orange-500 w-5"></i> <strong>UTI:</strong> पेशाब का इन्फेक्शन (महिलाओं में आम)</li><li><i class="fa-solid fa-caret-right text-orange-500 w-5"></i> <strong>Glomerulonephritis:</strong> किडनी में सूजन आना</li><li><i class="fa-solid fa-caret-right text-orange-500 w-5"></i> <strong>Renal Failure:</strong> किडनी खराब होना (Dialysis जरूरी)</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #16a34a; --icon-bg: #f0fdf4;"><i class="fa-solid fa-eye icon"></i> Urine के भौतिक गुण</h3><ul class="card-content text-sm space-y-2 pl-2"><li><i class="fa-solid fa-check text-green-500 w-5"></i> <strong>रंग:</strong> हल्का पीला (Urochrome के कारण)</li><li><i class="fa-solid fa-check text-green-500 w-5"></i> <strong>गंध:</strong> अमोनिया जैसी गंध (रखे रहने पर)</li><li><i class="fa-solid fa-check text-green-500 w-5"></i> <strong>pH:</strong> 6.0 (हल्का एसिडिक)</li><li><i class="fa-solid fa-check text-green-500 w-5"></i> <strong>Sp. Gravity:</strong> 1.010 - 1.025</li></ul></div>
+            </div>
+        </div>
+
+        <!-- Slide 4 -->
+        <div id="slide4" class="slide">
+            <div class="brand-logo">Prepe</div>
+            <h1 class="slide-title">⚡ Final Revision (दोहराना)</h1>
+            <div class="flex-grow w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                <div class="card"><h3 class="card-title"><i class="fa-solid fa-book-medical icon"></i> जरूरी शब्द</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li><strong>Hilum:</strong> किडनी का दरवाजा</li><li><strong>Peristalsis:</strong> Ureter की गति</li><li><strong>Rugae:</strong> Bladder के अंदर की तहें</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #1d4ed8; --icon-bg: #e0e7ff;"><i class="fa-solid fa-ruler icon"></i> सामान्य मान (Values)</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li><strong>GFR:</strong> 125 ml/min (छानने की गति)</li><li><strong>Blood Urea:</strong> 20-40 mg/dL</li><li><strong>Creatinine:</strong> 0.6 - 1.2 mg/dL</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #15803d; --icon-bg: #d1fae5;"><i class="fa-solid fa-calculator icon"></i> नियम (Rules)</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li><strong>NFP:</strong> छानने का प्रेशर (10mmHg)</li><li><strong>Threshold:</strong> लिमिट जिसके बाद शुगर Urine में आए</li><li><strong>Counter Current:</strong> Urine को गाढ़ा रखना</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #be123c; --icon-bg: #ffe4e6;"><i class="fa-solid fa-xmark icon"></i> आम गलतियां</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li>दाहिनी Kidney नीचे होती है (ऊपर नहीं)</li><li>Descending Loop = पानी निकलता है</li><li>Female Urethra छोटी होती है (जल्दी इन्फेक्शन)</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #701a75; --icon-bg: #f3e8ff;"><i class="fa-solid fa-hospital-user icon"></i> क्लीनिकल नोट</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li><strong>Dialysis:</strong> नकली किडनी मशीन</li><li><strong>Lithotripsy:</strong> पथरी तोड़ना</li><li><strong>Ketonuria:</strong> भूखे रहने पर कीटोन आना</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #b45309; --icon-bg: #fef3c7;"><i class="fa-solid fa-lightbulb icon"></i> क्या आप जानते हैं?</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li>Kidney दिन में 60 बार खून साफ करती है</li><li>Erythropoietin से RBC (खून) बनता है</li><li>Liver यूरिया बनाता है, किडनी उसे निकालती है</li></ul></div>
+                <div class="card sm:col-span-2 lg:col-span-3"><h3 class="card-title text-gray-700" style="--icon-color: #4b5563; --icon-bg: #e5e7eb;"><i class="fa-solid fa-clipboard-check icon"></i> एग्जाम चेकलिस्ट</h3><ul class="card-content text-sm list-disc list-inside grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2.5 pl-2"><li>Nephron का चित्र (Diagram)</li><li>RAAS साइकिल</li><li>Urine में क्या होता है?</li><li>Urine गाढ़ा कैसे होता है?</li><li>PCT और DCT में अंतर</li><li>हार्मोन (ADH/Aldosterone)</li></ul></div>
+            </div>
+        </div>
+
+        <!-- Follow Up Section -->
+        <div class="slide">
+             <div class="flex flex-col h-full justify-center items-center text-center p-6 md:p-12 bg-gradient-to-br from-gray-50 to-blue-100">
+                <p class="text-xl md:text-2xl font-semibold text-blue-600 mb-2 md:mb-4">Prepe में आपका स्वागत है</p>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-3 md:mb-5"> अपनी तैयारी को नई उड़ान दें!</h2>
+                <p class="text-base md:text-lg text-gray-600 mb-8 md:mb-12">हमारे अन्य बेहतरीन कोर्सेस भी देखें।</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-8 md:mb-12 w-full max-w-4xl">
+                    <a href="https://offer.prepeai.in" target="_blank" class="block bg-white p-6 rounded-2xl border border-gray-200 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-in-out">
+                        <i class="fa-solid fa-tags text-4xl text-green-500 mb-3"></i>
+                        <h3 class="font-bold text-lg text-green-800">FLAT 50% OFF</h3>
+                        <p class="text-sm text-gray-500 mt-1">सीमित समय के लिए</p>
+                    </a>
+                    <a href="https://shop.prepeai.in" target="_blank" class="block bg-white p-6 rounded-2xl border border-gray-200 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-in-out">
+                        <i class="fa-solid fa-layer-group text-4xl text-teal-500 mb-3"></i>
+                        <h3 class="font-bold text-lg text-teal-800">और कोर्सेस देखें</h3>
+                        <p class="text-sm text-gray-500 mt-1">अपना ज्ञान बढ़ाएं</p>
+                    </a>
+                    <a href="https://instagram.com/prepe.ai" target="_blank" class="block bg-white p-6 rounded-2xl border border-gray-200 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-in-out">
+                        <i class="fab fa-instagram text-4xl text-pink-500 mb-3"></i>
+                        <h3 class="font-bold text-lg text-pink-800">Instagram पर फॉलो करें</h3>
+                        <p class="text-sm text-gray-500 mt-1">@prepe.ai</p>
+                    </a>
+                </div>
+                <div class="border-t-2 border-dashed border-gray-300 pt-8 md:pt-10 w-full max-w-4xl">
+                    <a href="https://www.prepeai.in" target="_blank" class="inline-block bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold text-lg md:text-xl py-3 px-8 md:py-4 md:px-10 rounded-full shadow-lg hover:scale-105 transition-transform duration-300">
+                        <i class="fa-solid fa-globe mr-2"></i> हमारी वेबसाइट पर जाएं
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button id="download-pdf-btn">
+        <i class="fa-solid fa-file-pdf mr-2"></i> PDF डाउनलोड करें
+    </button>
+
+    <script>
+        const downloadPdfBtn = document.getElementById('download-pdf-btn');
+        const loaderOverlay = document.getElementById('loader-overlay');
+
+        downloadPdfBtn.addEventListener('click', async () => {
+            loaderOverlay.style.display = 'flex';
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'px',
+                format: [1080, 1080]
+            });
+
+            const slides = document.querySelectorAll('.slide');
+            
+            for (let i = 0; i < slides.length; i++) {
+                const slide = slides[i];
+                
+                const canvas = await html2canvas(slide, {
+                    width: 1080,
+                    height: 1080,
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: null, 
+                    logging: false,
+                });
+                
+                const finalCanvas = document.createElement('canvas');
+                finalCanvas.width = canvas.width;
+                finalCanvas.height = canvas.height;
+                const ctx = finalCanvas.getContext('2d');
+                
+                const gradient = ctx.createLinearGradient(0, 0, finalCanvas.width, finalCanvas.height);
+                gradient.addColorStop(0, '#f5f7fa');
+                gradient.addColorStop(1, '#dbe7ff');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+                
+                ctx.drawImage(canvas, 0, 0);
+
+                const imgData = finalCanvas.toDataURL('image/jpeg', 0.9);
+
+                if (i > 0) {
+                    doc.addPage([1080, 1080], 'portrait');
+                }
+                
+                doc.addImage(imgData, 'JPEG', 0, 0, 1080, 1080);
+
+                const links = slide.querySelectorAll('a[href]');
+                if (links.length > 0) {
+                    const originalWidth = slide.offsetWidth;
+                     links.forEach(link => {
+                        const rect = link.getBoundingClientRect();
+                        const slideRect = slide.getBoundingClientRect();
+                        
+                        // Scale factor to convert screen pixels to PDF points
+                        const scaleX = 1080 / slide.offsetWidth;
+                        
+                        // We need the bounding box relative to the slide
+                        const x = rect.left - slideRect.left;
+                        const y = rect.top - slideRect.top;
+                        
+                        doc.link(x * scaleX, y * scaleX, rect.width * scaleX, rect.height * scaleX, { url: link.href });
+                    });
+                }
+            }
+
+            doc.save('Prepe-Urinary-System-Hindi.pdf');
+            loaderOverlay.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
